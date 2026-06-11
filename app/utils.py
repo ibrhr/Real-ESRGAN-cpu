@@ -58,11 +58,8 @@ def download_model(
     dest = Path(model_dir) if model_dir else DEFAULT_MODEL_DIR
     dest.mkdir(parents=True, exist_ok=True)
 
-    # hf_hub_download preserves repo structure, so files go to dest/models/
-    models_subdir = dest / "models"
-
     for filename in (model_info["xml_file"], model_info["bin_file"]):
-        filepath = models_subdir / filename
+        filepath = dest / filename
         if filepath.exists():
             print(f"  Already exists: {filepath}")
             continue
@@ -72,8 +69,12 @@ def download_model(
             filename=f"models/{filename}",
             local_dir=str(dest),
         )
+        # hf_hub_download creates dest/models/filename, move to dest/filename
+        downloaded = dest / "models" / filename
+        if downloaded.exists():
+            downloaded.rename(filepath)
 
-    return models_subdir / model_info["xml_file"]
+    return dest / model_info["xml_file"]
 
 
 def list_models() -> list[str]:
