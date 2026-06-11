@@ -112,7 +112,11 @@ def benchmark_pytorch(
     Returns:
         Dictionary with benchmark results.
     """
-    import torch
+    try:
+        import torch
+    except ImportError:
+        print("Error: PyTorch is not installed. Install with: uv sync --extra export")
+        raise SystemExit(1)
 
     from scripts.export_to_openvino import load_pytorch_model
 
@@ -185,7 +189,7 @@ def main() -> None:
     parser.add_argument(
         "--pytorch-compare",
         action="store_true",
-        help="Also benchmark PyTorch model for comparison",
+        help="Also benchmark PyTorch model for comparison (requires: uv sync --extra export)",
     )
     parser.add_argument(
         "--pytorch-model",
@@ -239,6 +243,15 @@ def main() -> None:
 
     if args.markdown:
         print_markdown_table(results, model_path.stem, args.device)
+
+    if args.pytorch_compare and args.pytorch_model and args.pytorch_config:
+        # Check if PyTorch is available
+        try:
+            import torch  # noqa: F401
+        except ImportError:
+            print("\nWarning: PyTorch is not installed. Skipping PyTorch comparison.")
+            print("Install with: uv sync --extra export")
+            args.pytorch_compare = False
 
     if args.pytorch_compare and args.pytorch_model and args.pytorch_config:
         from scripts.export_to_openvino import MODEL_CONFIGS
