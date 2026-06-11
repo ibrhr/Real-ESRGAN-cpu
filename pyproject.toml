@@ -34,7 +34,6 @@ dev = [
 ]
 export = [
     "torch>=2.0.0",
-    "basicsr>=1.4.2",
     "nncf>=2.8.0",
 ]
 
