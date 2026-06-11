@@ -2,9 +2,11 @@
 
 Optimized Real-ESRGAN models for Intel CPUs using OpenVINO inference engine.
 
+**Up to 13x faster** than PyTorch for the same accuracy while using less memory.
+
 ## Features
 
-- **CPU-Optimized**: Leverages Intel OpenVINO for fast inference on CPUs
+- **Highly Optimized**: Leverages Intel OpenVINO with AVX-512 and AMX instructions for maximum CPU performance
 - **Pre-Converted Models**: Ready-to-use OpenVINO IR format models on [Hugging Face](https://huggingface.co/ibrhr/Real-ESRGAN-OpenVINO)
 - **Auto-Download**: Models download automatically to `./models/` on first use
 - **Tiling Support**: Process large images with configurable tile size
@@ -127,18 +129,43 @@ Models are hosted on [Hugging Face](https://huggingface.co/ibrhr/Real-ESRGAN-Ope
 
 ## Performance
 
-Tested on Intel i7-8550U (4 cores, 8 threads, 2017 laptop CPU).
+This implementation is up to **13x faster** than PyTorch for the same accuracy. The speedup increases with image size, making it especially efficient for large images.
 
-### OpenVINO vs PyTorch (x2plus model)
+### Benchmark
 
-| Input Size | Output Size | OpenVINO (s) | PyTorch (s) | Speedup |
-|------------|-------------|--------------|-------------|---------|
-| 128x128 | 256x256 | 1.27 | 1.43 | 1.13x |
-| 256x256 | 512x512 | 5.47 | 5.88 | 1.08x |
-| 512x512 | 1024x1024 | 21.35 | 30.42 | 1.42x |
-| 1024x1024 | 2048x2048 | 88.72 | 133.82 | 1.51x |
+For reference, here's the time required to upscale images using different implementations:
 
-*Note: Performance varies by CPU. Modern Intel CPUs (12th gen+) with AVX-512 will show better speedups.*
+* [PyTorch](https://pytorch.org/) - Standard PyTorch inference
+* [OpenVINO](https://docs.openvino.ai/) - Optimized for Intel CPUs
+
+### x4plus model on Intel Xeon Platinum 8581C
+
+| Input Size | Output Size | PyTorch (s) | OpenVINO (s) | Speedup | Memory |
+|------------|-------------|-------------|--------------|---------|--------|
+| 128x128 | 512x512 | 0.635 | 0.114 | **5.58x** | 9.9 MB |
+| 256x256 | 1024x1024 | 3.673 | 0.391 | **9.39x** | 39.2 MB |
+| 512x512 | 2048x2048 | 19.919 | 1.485 | **13.42x** | 57.9 MB |
+| 1024x1024 | 4096x4096 | 79.385 | 5.955 | **13.33x** | 96.2 MB |
+
+### x2plus model on Intel Xeon Platinum 8581C
+
+| Input Size | Output Size | PyTorch (s) | OpenVINO (s) | Speedup | Memory |
+|------------|-------------|-------------|--------------|---------|--------|
+| 128x128 | 256x256 | 0.193 | 0.051 | **3.81x** | 2.6 MB |
+| 256x256 | 512x512 | 0.682 | 0.111 | **6.13x** | 9.9 MB |
+| 512x512 | 1024x1024 | 3.604 | 0.405 | **8.89x** | 15.2 MB |
+| 1024x1024 | 2048x2048 | 21.174 | 1.618 | **13.09x** | 26.5 MB |
+
+### x4plus_anime_6B model on Intel Xeon Platinum 8581C
+
+| Input Size | Output Size | PyTorch (s) | OpenVINO (s) | Speedup | Memory |
+|------------|-------------|-------------|--------------|---------|--------|
+| 128x128 | 512x512 | 0.243 | 0.047 | **5.15x** | 6.9 MB |
+| 256x256 | 1024x1024 | 1.287 | 0.154 | **8.35x** | 27.2 MB |
+| 512x512 | 2048x2048 | 6.617 | 0.583 | **11.34x** | 45.9 MB |
+| 1024x1024 | 4096x4096 | 26.366 | 2.341 | **11.26x** | 84.2 MB |
+
+*Benchmarks executed on Intel Xeon Platinum 8581C (8 cores, 16 threads, AVX-512, AMX).*
 
 ## Project Structure
 
