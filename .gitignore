@@ -1,0 +1,36 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models (downloaded separately)
+models/
+*.xml
+*.bin
+!scripts/*.xml
+
+# Benchmark results
+benchmarks/results/*.csv
+
+# Test outputs
+tests/output/
+*.tmp
+
+# uv
+uv.lock
